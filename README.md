@@ -8,9 +8,9 @@ Dashboard nhỏ, nhẹ để xem các app của Mondiro trên GitHub: tên, mô 
 Thư mục `docs/` là toàn bộ app (HTML + JS thuần, không framework). Electron chỉ bọc lại để chạy trên Windows.
 
 ## Phát hành bản mới
-1. Tăng `version` trong `package.json` và cập nhật `docs/whatsnew.json` (cùng số version).
+1. Tăng `version` trong `package.json` và cập nhật `release-notes.json` (cùng số version).
 2. `node scripts/sync-version.js`, commit.
-3. Chạy workflow **Release Windows** (Actions → Run workflow) hoặc push tag `vX.Y.Z` → GitHub Actions build installer Windows, đăng lên Releases kèm nội dung từ `whatsnew.json`; web tự deploy lên Pages khi `docs/` thay đổi.
+3. Chạy workflow **Release Windows** (Actions → Run workflow) hoặc push tag `vX.Y.Z` → GitHub Actions build installer Windows, đăng lên Releases kèm nội dung từ `release-notes.json`; web tự deploy lên Pages khi `docs/` thay đổi.
 
 Lần đầu cần bật GitHub Pages: Settings → Pages → Source: **GitHub Actions**.
 

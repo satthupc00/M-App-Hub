@@ -21,7 +21,7 @@ jobs:
         run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Release notes from whatsnew.json
+      - name: Release notes from release-notes.json
         run: node scripts/release-notes.js release-notes.md
       - name: Update release body
         shell: bash

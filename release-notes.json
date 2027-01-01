@@ -1,0 +1,10 @@
+{
+  "version": "1.5.2",
+  "date": "2027-01-01",
+  "new": [],
+  "improved": [
+    "App chỉ kiểm tra bản mới khi bạn bấm nút kiểm tra cập nhật, không tự hiện thông báo",
+    "Gọn hơn: bỏ bảng What's new"
+  ],
+  "fixed": []
+}

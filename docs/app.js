@@ -134,7 +134,12 @@ async function reload(force) {
 /* ---------- tiện ích ---------- */
 const COLORS = ['#3D6BFF', '#7B5CFF', '#22A6C3', '#1FA463', '#D9822B', '#B8456E', '#5B8DEF', '#7E57C2', '#2E8B8B', '#C2553D'];
 const colorOf = s => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
-function prettyName(repo) { return repo.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+// Tên app thật khi khác tên repo (tên bạn tự sửa trong app vẫn được ưu tiên)
+const APP_NAMES = { 'M-App-Hub': 'M AppHub', 'PLAYO': 'M PlayO', 'M_Calculator': 'M Calc', 'MCalender': 'M Calendar', 'MDub': 'M Dub', 'MTrans': 'M Trans', 'MTrans-Mobile': 'M Trans Mobile', 'Mon-Trivox-Release': 'M3D',
+  'Mon-Cam': 'M Cam', 'Mon-ColorNote': 'M TriNote', 'Mon_Inkdays': 'M Inkdays', 'Money_Lover': 'M Money Lover', 'Money_Tracking': 'M Money Tracking', 'GlowBoard': 'M GlowBoard', 'Mondiro_MagicForge': 'M MagicForge',
+  'mondiro_toolbox': 'M Toolbox', 'Motion-Craft-Release': 'M Motion Craft', 'M-Sculpt-Release': 'M Sculpt', 'Payline-Generator': 'M Payline Generator', 'Spine_Preview_for_Art': 'M Spine Preview for Art', 'Spine_Preview': 'M Spine Preview',
+  'TikGrab': 'M TikGrab', 'Timer_Alarm': 'M Timer Alarm', 'Weight_Tracking': 'M Weight Tracking' };
+function prettyName(repo) { return APP_NAMES[repo] || repo.replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function dispName(r) { return S.overrides[r.name]?.name || prettyName(r.name); }
 function dispDesc(r) { return S.overrides[r.name]?.desc ?? r.desc; }
 function ago(iso) {
@@ -477,13 +482,12 @@ function editRepo(repo) {
       } });
 }
 
-/* ---------- cài đặt + what's new ---------- */
+/* ---------- cài đặt ---------- */
 function openSettings() {
   dialog('Cài đặt', `
     <div class="sect">Phiên bản</div>
     <div class="vline"><span class="v">v${esc(APP_VERSION)}</span><span id="sUpdState" class="note"></span></div>
-    <div class="vline"><button type="button" class="btn" id="sCheck"><svg><use href="#i-refresh"/></svg>Kiểm tra cập nhật</button>
-      <button type="button" class="btn" id="sWhatsNew"><svg><use href="#i-sparkles"/></svg>What's new</button></div>
+    <div class="vline"><button type="button" class="btn" id="sCheck"><svg><use href="#i-refresh"/></svg>Kiểm tra cập nhật</button></div>
     <div class="sect">Hiển thị</div>
     <div class="field"><label>Cỡ icon app: <b id="sScaleV">${S.iconScale}%</b></label><input type="range" id="sScale" min="100" max="150" step="5" value="${S.iconScale}"></div>
     <label class="chk"><input type="checkbox" id="sDesc" ${S.showDesc ? 'checked' : ''}> Hiện dòng mô tả dưới tên app</label>
@@ -512,7 +516,6 @@ function openSettings() {
         setSync(syncState);
         $('#sTokEye', b).onclick = () => { const i = $('#sTok', b); i.type = i.type === 'password' ? 'text' : 'password'; };
         $('#sCheck', b).onclick = () => checkUpdate(true);
-        $('#sWhatsNew', b).onclick = openWhatsNew;
         $('#sForce', b).onclick = () => { for (const k in S.icons) if (!S.icons[k]) delete S.icons[k]; save('icons'); S.iconTried = {}; save('iconTried'); closeDialog(); reload(true); };
         $('#sReset', b).onclick = () => { if (!confirm('Xóa toàn bộ nhóm, tên/mô tả đã sửa và danh sách ẩn?')) return;
           S.groups = [{ id: 'g1', name: 'App lớn' }, { id: 'g2', name: 'App nhỏ' }]; S.assign = {}; S.order = {}; S.overrides = {}; S.hidden = []; S.sel = 'all';
@@ -534,16 +537,6 @@ function openTokenGuide() {
     <li>Bấm <b>Generate token</b> ở cuối trang, copy chuỗi bắt đầu bằng <b>ghp_</b>.</li>
     <li>Dán vào ô Token trong Cài đặt của app rồi bấm <b>Lưu</b>. Làm y hệt trên máy còn lại (dùng cùng token).</li>
   </ol><div class="note">Token giống như mật khẩu, không gửi cho ai. Nếu mất máy, vào lại trang Tokens (classic) bấm Delete là xong.</div></div>`, { icon: 'i-sparkles' });
-}
-async function openWhatsNew() {
-  let w = null; try { w = await (await fetch('whatsnew.json', { cache: 'no-store' })).json(); } catch {}
-  if (!w) return toast('Không đọc được bảng thay đổi');
-  const sec = (t, cls, arr) => arr?.length ? `<h4><span class="tag ${cls}">${t}</span></h4><ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-  const d = w.date ? new Date(w.date).toLocaleDateString('vi-VN') : '';
-  dialog("What's new", `<div class="wn"><div class="vline"><span class="v">v${esc(w.version)}</span><span class="note">${d}</span></div>
-    ${sec('Mới', 'n', w.new)}${sec('Cải thiện', 'i', w.improved)}${sec('Sửa lỗi', 'f', w.fixed)}
-    ${updState.available ? `<div class="note" style="margin-top:10px">Có bản mới v${esc(updState.available)}. <button type="button" class="btn pri" id="wnUpd" style="margin-left:6px">Cập nhật</button></div>` : ''}</div>`,
-    { icon: 'i-sparkles', onOpen: b => { const u = $('#wnUpd', b); if (u) u.onclick = () => { closeDialog(); applyUpdate(); }; } });
 }
 
 /* ---------- kiểm tra cập nhật ---------- */
@@ -730,7 +723,6 @@ if (!S.cache || Date.now() - S.cache.ts > CACHE_TTL) reload(false);
 if (S.token) setTimeout(() => sync(false), 800);
 setInterval(() => { if (S.token && document.visibilityState === 'visible') sync(false); }, 120000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.token && Date.now() - S.lastSync > 30000) sync(false); });
-setTimeout(() => checkUpdate(false), 2500);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (!reduced) $$('.bar,.main').forEach((el, i) => { el.classList.add('fx-rise'); el.style.animationDelay = i * 60 + 'ms'; });
 })();
