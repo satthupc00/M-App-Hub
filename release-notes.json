@@ -1,10 +1,9 @@
 {
-  "version": "1.5.2",
-  "date": "2027-01-01",
+  "version": "1.5.3",
+  "date": "2027-01-02",
   "new": [],
   "improved": [
-    "App chỉ kiểm tra bản mới khi bạn bấm nút kiểm tra cập nhật, không tự hiện thông báo",
-    "Gọn hơn: bỏ bảng What's new"
+    "Tự tạo lại shortcut trong Start Menu nếu bị mất, để gõ tên app là tìm ra"
   ],
   "fixed": []
 }
